@@ -48,17 +48,23 @@ module RgGen
 
         DELETE_BLANK_PATTERN =
           Regexp.union(
+            /\A\s+/,
+            /\s+\z/,
+            /^[[:blank:]]+/,
+            /[[:blank:]]+$/,
             /(?<=\w)[[:blank:]]+(?=[[:punct:]&&[^_]])/,
             /(?<=[[:punct:]&&[^_]])[[:blank:]]+(?=\w)/
           ).freeze
 
         COMPRESS_BLANK_PATTERN = /[[:blank:]]+/
 
+        COMPRESS_EMPTY_LINE_PATTERN = /\R+/
+
         def delete_blanks(rhs)
           rhs
-            .strip
             .gsub(DELETE_BLANK_PATTERN, '')
             .gsub(COMPRESS_BLANK_PATTERN, ' ')
+            .gsub(COMPRESS_EMPTY_LINE_PATTERN, "\n")
         end
 
         def match_patterns(rhs)
