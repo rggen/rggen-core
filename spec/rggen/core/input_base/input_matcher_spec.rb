@@ -102,39 +102,59 @@ RSpec.describe RgGen::Core::InputBase::InputMatcher do
 
     describe 'ignore_blanksオプション' do
       let(:inputs) do
-        ['foo-bar baz _qux', 'foo-bar  baz   _qux', " foo -\tbar baz\t_qux\t", " foo -\nbar baz\n_qux"]
+        [
+          'foo-bar baz _qux',
+          'foo-bar  baz   _qux',
+          " foo -\tbar baz\t_qux\t",
+          " foo -\nbar baz\n_qux",
+          "foo\nbar\nbaz\nqux",
+          "\n\nfoo\n  bar\nbaz  \nqux\n\n",
+          "\n  \n  foo\n\nbar\n  \n  baz\n\nqux\n  \n"
+        ]
       end
 
       context 'trueが設定された場合' do
-        let(:matcher) { create_matcher(/foo-bar baz _qux/, ignore_blanks: true) }
-
-        it '単語間の空白を圧縮し、改行を除く空白を無視して、一致比較を行う' do
+        it '空行、行頭・行末の空白を削除、単語間の空白を圧縮し、改行を除く空白を無視して、一致比較を行う' do
+          matcher = create_matcher(/foo-bar baz _qux/, ignore_blanks: true)
           expect(matcher.match(inputs[0])).to be_truthy
           expect(matcher.match(inputs[1])).to be_truthy
           expect(matcher.match(inputs[2])).to be_truthy
           expect(matcher.match(inputs[3])).to be_falsey
+
+          matcher = create_matcher(/foo\nbar\nbaz\nqux/, ignore_blanks: true)
+          expect(matcher.match(inputs[4])).to be_truthy
+          expect(matcher.match(inputs[5])).to be_truthy
+          expect(matcher.match(inputs[6])).to be_truthy
         end
       end
 
       context 'falseが設定された場合' do
-        let(:matcher) { create_matcher(/foo-bar baz _qux/, ignore_blanks: false) }
-
         it '空白の無視はせず、一致比較を行う' do
+          matcher = create_matcher(/foo-bar baz _qux/, ignore_blanks: false)
           expect(matcher.match(inputs[0])).to be_truthy
           expect(matcher.match(inputs[1])).to be_falsey
           expect(matcher.match(inputs[2])).to be_falsey
           expect(matcher.match(inputs[3])).to be_falsey
+
+          matcher = create_matcher(/foo\nbar\nbaz\nqux/, ignore_blanks: false)
+          expect(matcher.match(inputs[4])).to be_truthy
+          expect(matcher.match(inputs[5])).to be_falsey
+          expect(matcher.match(inputs[6])).to be_falsey
         end
       end
 
       context '無指定の場合' do
-        let(:matcher) { create_matcher(/foo-bar baz _qux/) }
-
         it 'trueが設定された場合と同じマッチングを行う' do
+          matcher = create_matcher(/foo-bar baz _qux/)
           expect(matcher.match(inputs[0])).to be_truthy
           expect(matcher.match(inputs[1])).to be_truthy
           expect(matcher.match(inputs[2])).to be_truthy
           expect(matcher.match(inputs[3])).to be_falsey
+
+          matcher = create_matcher(/foo\nbar\nbaz\nqux/)
+          expect(matcher.match(inputs[4])).to be_truthy
+          expect(matcher.match(inputs[5])).to be_truthy
+          expect(matcher.match(inputs[5])).to be_truthy
         end
       end
     end
