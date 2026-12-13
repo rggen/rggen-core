@@ -173,7 +173,7 @@ module RgGen
           return unless ENV.key?('RGGEN_PLUGINS')
 
           ENV['RGGEN_PLUGINS']
-            .split(':')
+            .split(File::PATH_SEPARATOR)
             .reject(&:blank?)
             .map { |entry| entry.split(',', 2) }
         end

@@ -270,7 +270,7 @@ RSpec.describe RgGen::Core::Builder::PluginManager do
         setup_plugin_expectation(plugin: 'rggen-foo-bar', version: '0.2.0', path: 'rggen/foo_bar/baz')
 
         allow(ENV).to receive(:key?).with('RGGEN_PLUGINS').and_return(true)
-        allow(ENV).to receive(:[]).with('RGGEN_PLUGINS').and_return(plugins.join(':'))
+        allow(ENV).to receive(:[]).with('RGGEN_PLUGINS').and_return(plugins.join(File::PATH_SEPARATOR))
         plugin_manager.load_plugins(['rggen-foo', ['rggen-foo-bar/baz', '0.2.0']], true)
       end
     end
