@@ -17,7 +17,7 @@ jobs:
     strategy:
       matrix:
         os: ['ubuntu-latest', 'windows-latest']
-        ruby: ['4.0', '3.4', '3.3', '3.2']
+        ruby: ['4.1', '4.0', '3.4', '3.3', '3.2']
         frozen_string_literal: ['yes', 'no']
 
     env:
